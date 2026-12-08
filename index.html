@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>عناويني | My Locations</title>
+<!-- قواعد Firestore: الصقها في Firebase Console > Firestore > Rules
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /locations/{id} {
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow read, update, delete: if request.auth != null && resource.data.userId == request.auth.uid;
+    }
+    match /app_settings/{doc} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+  }
+}
+-->
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyNTYzZWIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM3YzNhZWQiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0idXJsKCNnKSIvPjxwYXRoIGQ9Ik0yNTYgOTZjLTY2IDAtMTEyIDQ4LTExMiAxMDggMCA4MCAxMTIgMjEyIDExMiAyMTJzMTEyLTEzMiAxMTItMjEyYzAtNjAtNDYtMTA4LTExMi0xMDh6IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMjA0IiByPSI0MiIgZmlsbD0iIzI1NjNlYiIvPjwvc3ZnPg==">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+:root{--bg:#f4f5f8;--card:#fff;--tx:#1b1f2a;--mu:#6b7280;--pr:#2563eb;--se:#7c3aed;--bd:#e5e7eb;--sh:0 2px 10px rgba(0,0,0,.07)}
+[data-theme=dark]{--bg:#12141a;--card:#1c1f28;--tx:#eceef3;--mu:#9aa1b0;--bd:#2c303c;--sh:0 2px 10px rgba(0,0,0,.4)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:84px}
+.wrap{max-width:640px;margin:auto;padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px))}
+.row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}
+.logo{font-weight:800;font-size:19px;background:linear-gradient(90deg,var(--pr),var(--se));-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:14px;margin:10px 0;transition:.2s}
+.btn{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--card);color:var(--tx);box-shadow:var(--sh)}
+.btn.p{background:linear-gradient(90deg,var(--pr),var(--se));color:#fff}.btn.d{color:#dc2626}.btn.w{width:100%;margin:6px 0}
+.ib{border:0;background:none;font-size:20px;cursor:pointer;padding:6px}
+input,select,textarea{width:100%;padding:12px;margin:5px 0;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font:inherit}
+label{font-size:13px;color:var(--mu)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cat{text-align:center;padding:12px 4px;font-size:12px;cursor:pointer}.cat b{display:block;font-size:26px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0}.chip{white-space:nowrap;border:1px solid var(--bd);border-radius:20px;padding:6px 12px;font-size:13px;background:var(--card);cursor:pointer}.chip.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.mu{color:var(--mu);font-size:13px}.em{font-size:30px}
+nav{position:fixed;bottom:0;inset-inline:0;background:var(--card);border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;background:none;color:var(--mu);padding:9px 0;font:inherit;font-size:11px;cursor:pointer}nav button b{display:block;font-size:20px}nav .on{color:var(--pr)}
+#map,#pick,#mini{height:240px;border-radius:14px;margin:8px 0}#map{height:calc(100vh - 220px)}
+.foot{text-align:center;color:var(--mu);font-size:11px;margin:22px 0;line-height:1.7}
+.err{color:#dc2626;font-size:13px}.tag{display:inline-block;font-size:11px;background:var(--bg);border-radius:8px;padding:2px 8px;margin:2px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+/* ====== الإعدادات — ضع إعدادات مشروعك من Firebase Console ====== */
+const firebaseConfig={
+  apiKey: "AIzaSyAJr2tiqcTrGwjXHfKsSJxRW1LWpKm_SOs",
+  authDomain: "my-locations1.firebaseapp.com",
+  projectId: "my-locations1",
+  storageBucket: "my-locations1.firebasestorage.app",
+  messagingSenderId: "501738919836",
+  appId: "1:501738919836:web:19c30cc92ac3b6398b5a59"
+};
+const APP={name:"My Locations | عناويني",dev:"SallamiCoding",version:"1.0.0"};
+/* ====== سجل التحديثات (ملف بيانات مركزي: أضف عنصراً جديداً في أول المصفوفة) ====== */
+const CHANGELOG=[{v:"1.0.0",date:"2026-12-08",
+ title:{ar:"الإصدار الأولي",en:"Initial Release"},
+ features:{ar:["إطلاق تطبيق عناويني My Locations","إنشاء الحسابات وتسجيل الدخول (بريد وGoogle)","حفظ المواقع وتسميتها وتصنيفها وإضافة ملاحظات","المفضلة والبحث والفلاتر","استخراج الإحداثيات من روابط Google Maps وWhatsApp","الحفظ عبر المشاركة (Share Target) أو اللصق","صفحة الخريطة وفتح المواقع في تطبيقات الخرائط","ربط التطبيق مع Firebase"],en:["Launch of My Locations","Accounts and sign-in (email & Google)","Save, name, categorize and annotate locations","Favorites, search and filters","Coordinate extraction from Google Maps & WhatsApp links","Save via Share Target or paste","Map page and open in map apps","Firebase integration"]},
+ improvements:{ar:[],en:[]},fixes:{ar:[],en:[]}}];
+const CATS=[["food","🍽️","مطاعم وكافيهات","Food & Cafés"],["home","🏠","منازل وأماكن خاصة","Homes"],["work","🏢","عمل ومكاتب","Work"],["shop","🛍️","تسوق ومحلات","Shopping"],["health","🏥","مستشفيات وعيادات","Health"],["public","📍","أماكن عامة","Public places"],["travel","✈️","سفر وسياحة","Travel"],["fav","⭐","أماكن مفضلة","Favorite places"],["other","📌","أخرى","Other"]];
+const TR={ar:{hi:"أهلاً",add:"+ إضافة موقع جديد",wa:"📲 حفظ موقع من واتساب",search:"ابحث بالاسم أو الملاحظات...",all:"الكل",favs:"المفضلة",recent:"الأحدث",none:"لا توجد مواقع بعد",home:"الرئيسية",cats:"التصنيفات",map:"الخريطة",me:"حسابي",name:"اسم الموقع",link:"رابط الموقع (Google Maps / واتساب)",lat:"خط العرض",lng:"خط الطول",cat:"التصنيف",notes:"ملاحظات (لماذا حفظت هذا المكان؟)",save:"حفظ الموقع",cur:"📡 موقعي الحالي",picktip:"اضغط على الخريطة لتحديد الموقع",edit:"تعديل",del:"حذف",share:"مشاركة",gm:"Google Maps",am:"Apple Maps",login:"تسجيل الدخول",reg:"إنشاء حساب",google:"الدخول عبر Google",reset:"نسيت كلمة المرور؟",email:"البريد الإلكتروني",pass:"كلمة المرور",out:"تسجيل الخروج",lang:"English",theme:"الوضع الليلي/النهاري",changelog:"سجل التحديثات | What's New",ver:"الإصدار",feat:"الميزات",impr:"التحسينات",fixes:"إصلاح الأخطاء",ok:"تم",needname:"أدخل اسم الموقع",needco:"تعذّر استخراج الإحداثيات (الروابط المختصرة لا يمكن فتحها من المتصفح) — افتح الرابط ثم انسخ الرابط الكامل أو أدخل الإحداثيات يدوياً",sure:"حذف هذا الموقع؟",resetsent:"تم إرسال رابط الاستعادة",setname:"اسمك",back:"رجوع",fb:"أضف إعدادات Firebase في index.html أولاً",found:"✓ تم استخراج الموقع",coords:"الإحداثيات",privacy:"بياناتك خاصة بك ولا يمكن لغيرك الوصول إليها."},
+en:{hi:"Hello",add:"+ Add new location",wa:"📲 Save location from WhatsApp",search:"Search name or notes...",all:"All",favs:"Favorites",recent:"Recent",none:"No locations yet",home:"Home",cats:"Categories",map:"Map",me:"Me",name:"Location name",link:"Location link (Google Maps / WhatsApp)",lat:"Latitude",lng:"Longitude",cat:"Category",notes:"Notes (why did you save this place?)",save:"Save location",cur:"📡 My current location",picktip:"Tap the map to pick a location",edit:"Edit",del:"Delete",share:"Share",gm:"Google Maps",am:"Apple Maps",login:"Sign in",reg:"Create account",google:"Continue with Google",reset:"Forgot password?",email:"Email",pass:"Password",out:"Sign out",lang:"العربية",theme:"Dark / Light mode",changelog:"What's New | سجل التحديثات",ver:"Version",feat:"Features",impr:"Improvements",fixes:"Bug fixes",ok:"Done",needname:"Enter a location name",needco:"Couldn't extract coordinates (short links can't be resolved in the browser) — open the link and copy the full URL, or enter coordinates manually",sure:"Delete this location?",resetsent:"Reset link sent",setname:"Your name",back:"Back",fb:"Add your Firebase config in index.html first",found:"✓ Location extracted",coords:"Coordinates",privacy:"Your data is private to you; no one else can access it."}};
+const S={user:null,locs:[],view:"home",layout:"grid",q:"",cat:"",flt:"all",id:null,edit:null,draft:{},lang:localStorage.lang||"ar",theme:localStorage.theme||"light",err:"",wa:false};
+const t=k=>TR[S.lang][k], L=o=>o[S.lang], $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cat=id=>CATS.find(c=>c[0]===id)||CATS[8], cn=c=>S.lang==="ar"?c[2]:c[3];
+let auth,db,maps=[];
+try{firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore()}catch(e){}
+
+/* ====== تحليل الروابط ====== */
+function parseLink(s){s=s||"";const u=(s.match(/https?:\/\/\S+/)||[s.trim()])[0];let d=u;try{d=decodeURIComponent(u)}catch(e){}
+ const n="(-?\\d{1,3}(?:\\.\\d+)?)";const P=[new RegExp("@"+n+","+n),new RegExp("!3d"+n+"!4d"+n),new RegExp("[?&](?:q|ll|query|destination|center|daddr)="+n+"[, +]+"+n),new RegExp("geo:"+n+","+n),new RegExp("^"+n+"[,\\s]+"+n+"$")];
+ for(const p of P){const m=d.match(p);if(m){const a=+m[1],b=+m[2];if(Math.abs(a)<=90&&Math.abs(b)<=180)return{lat:a,lng:b,url:u}}}return null}
+
+/* ====== التطبيق ====== */
+function go(v,id){S.view=v;S.id=id||null;S.err="";if(v!=="add"){S.edit=null;S.draft={}}render();scrollTo(0,0)}
+function applyTheme(){document.documentElement.dataset.theme=S.theme;document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==="ar"?"rtl":"ltr"}
+function render(){applyTheme();maps.forEach(m=>m.remove());maps=[];const a=$("app");
+ if(!auth){a.innerHTML=`<div class="wrap"><div class="card">${t("fb")}</div></div>`;return}
+ if(!S.user){a.innerHTML=authView();return}
+ const V={home:homeV,cats:catsV,add:addV,map:mapV,me:meV,detail:detailV,log:logV}[S.view]||homeV;
+ a.innerHTML=`<div class="wrap">${V()}<div class="foot">© 2026 ${APP.dev}. All Rights Reserved.<br>App Name: ${APP.name}<br>Developer: ${APP.dev}<br>Version: ${APP.version}</div></div>`+nav();
+ if(S.view==="map")initMap();if(S.view==="add")initPick();if(S.view==="detail")initMini()}
+function nav(){const i=[["home","🏠",t("home")],["cats","🗂️",t("cats")],["add","➕",t("add").replace("+ ","")],["map","🗺️",t("map")],["me","👤",t("me")]];
+ return`<nav>${i.map(x=>`<button class="${S.view===x[0]?"on":""}" onclick="go('${x[0]}')"><b>${x[1]}</b>${x[2]}</button>`).join("")}</nav>`}
+function authView(){return`<div class="wrap"><div class="card" style="margin-top:8vh"><div class="logo" style="font-size:26px;text-align:center">عناويني · My Locations</div><br>
+ <input id="em" type="email" placeholder="${t("email")}"><input id="pw" type="password" placeholder="${t("pass")}">
+ <div class="err">${esc(S.err)}</div><button class="btn p w" onclick="doAuth('in')">${t("login")}</button><button class="btn w" onclick="doAuth('up')">${t("reg")}</button>
+ <button class="btn w" onclick="doGoogle()">${t("google")}</button><button class="ib mu" style="font-size:13px" onclick="doReset()">${t("reset")}</button>
+ <button class="ib mu" style="font-size:13px" onclick="toggleLang()">${t("lang")}</button></div><div class="foot">© 2026 ${APP.dev}. All Rights Reserved.<br>Version: ${APP.version}</div></div>`}
+const fail=e=>{S.err=e.message;render()};
+function doAuth(m){const e=$("em").value,p=$("pw").value;(m==="in"?auth.signInWithEmailAndPassword(e,p):auth.createUserWithEmailAndPassword(e,p)).catch(fail)}
+function doGoogle(){auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(fail)}
+function doReset(){const e=$("em").value;if(!e)return;auth.sendPasswordResetEmail(e).then(()=>{S.err=t("resetsent");render()}).catch(fail)}
+function toggleLang(){S.lang=S.lang==="ar"?"en":"ar";localStorage.lang=S.lang;render()}
+function toggleTheme(){S.theme=S.theme==="dark"?"light":"dark";localStorage.theme=S.theme;render()}
+
+function filtered(){let r=S.locs.slice();if(S.cat)r=r.filter(l=>l.category===S.cat);if(S.flt==="fav")r=r.filter(l=>l.isFavorite);
+ if(S.q){const q=S.q.toLowerCase();r=r.filter(l=>(l.name+" "+(l.notes||"")+" "+cn(cat(l.category))).toLowerCase().includes(q))}
+ r.sort((a,b)=>S.flt==="old"?ts(a)-ts(b):ts(b)-ts(a));return r}
+const ts=l=>l.createdAt&&l.createdAt.toMillis?l.createdAt.toMillis():Date.now();
+const dt=l=>new Date(ts(l)).toLocaleDateString(S.lang==="ar"?"ar":"en");
+function card(l){const c=cat(l.category);return`<div class="card" onclick="go('detail','${l.id}')"><div class="row"><span class="em">${c[1]}</span><div style="flex:1;min-width:0"><b>${esc(l.name)}</b><div class="mu">${cn(c)} · ${dt(l)}</div></div>
+ <button class="ib" onclick="event.stopPropagation();fav('${l.id}')">${l.isFavorite?"⭐":"☆"}</button></div>${l.notes?`<div class="mu" style="margin-top:6px">${esc(l.notes.slice(0,80))}</div>`:""}
+ <div class="row" style="margin-top:8px"><a class="tag" href="${gmaps(l)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🧭 ${t("gm")}</a><button class="tag" style="border:0" onclick="event.stopPropagation();go('add');editLoc('${l.id}')">✏️ ${t("edit")}</button></div></div>`}
+const gmaps=l=>`https://www.google.com/maps/search/?api=1&query=${l.latitude},${l.longitude}`;
+function homeV(){const r=filtered(),n=S.user.displayName||S.user.email.split("@")[0];
+ return`<div class="row sp"><span class="logo">عناويني · My Locations</span><button class="ib" onclick="go('me')">⚙️</button></div>
+ <h3 style="margin:14px 0">${t("hi")} ${esc(n)} 👋</h3>
+ <button class="btn p w" onclick="go('add')">${t("add")}</button><button class="btn w" onclick="S.wa=true;go('add')">${t("wa")}</button>
+ <div class="chips">${CATS.map(c=>`<span class="chip ${S.cat===c[0]?"on":""}" onclick="S.cat=S.cat==='${c[0]}'?'':'${c[0]}';render()">${c[1]} ${cn(c)}</span>`).join("")}</div>
+ <input placeholder="${t("search")}" value="${esc(S.q)}" oninput="S.q=this.value;clearTimeout(window._s);window._s=setTimeout(()=>{render();const i=document.querySelector('input');i.focus();i.setSelectionRange(99,99)},350)">
+ <div class="row sp"><div class="chips">${[["all",t("all")],["fav",t("favs")],["new",t("recent")]].map(f=>`<span class="chip ${S.flt===f[0]?"on":""}" onclick="S.flt='${f[0]}';render()">${f[1]}</span>`).join("")}</div>
+ <button class="ib" onclick="S.layout=S.layout==='grid'?'list':'grid';render()">${S.layout==="grid"?"☰":"▦"}</button></div>
+ ${r.length?`<div class="${S.layout==="grid"?"grid2":""}">${r.map(card).join("")}</div>`:`<div class="card mu" style="text-align:center">${t("none")}</div>`}`}
+function catsV(){return`<h3>${t("cats")}</h3><div class="grid3">${CATS.map(c=>`<div class="card cat" onclick="S.cat='${c[0]}';go('home')"><b>${c[1]}</b>${cn(c)}<div class="mu">${S.locs.filter(l=>l.category===c[0]).length}</div></div>`).join("")}</div>`}
+
+function editLoc(id){const l=S.locs.find(x=>x.id===id);S.edit=id;S.draft={name:l.name,url:l.originalUrl,lat:l.latitude,lng:l.longitude,cat:l.category,notes:l.notes};render()}
+function addV(){const d=S.draft;return`<h3>${S.edit?t("edit"):t("add").replace("+ ","")}</h3>
+ <div class="card"><label>${t("link")}</label><textarea id="url" rows="${S.wa?3:2}" ${S.wa?"autofocus":""} oninput="onLink(this.value)">${esc(d.url||"")}</textarea><div id="st" class="mu"></div>
+ <label>${t("name")}</label><input id="nm" value="${esc(d.name||"")}">
+ <div class="grid2"><div><label>${t("lat")}</label><input id="la" type="number" step="any" value="${d.lat??""}" oninput="pickSet()"></div><div><label>${t("lng")}</label><input id="lo" type="number" step="any" value="${d.lng??""}" oninput="pickSet()"></div></div>
+ <button class="btn w" onclick="useGPS()">${t("cur")}</button><div class="mu">${t("picktip")}</div><div id="pick"></div>
+ <label>${t("cat")}</label><select id="ct">${CATS.map(c=>`<option value="${c[0]}" ${(d.cat||"other")===c[0]?"selected":""}>${c[1]} ${cn(c)}</option>`).join("")}</select>
+ <label>${t("notes")}</label><textarea id="nt" rows="3">${esc(d.notes||"")}</textarea><div class="err" id="er"></div>
+ <button class="btn p w" onclick="saveLoc()">${t("save")}</button></div>`}
+function onLink(v){const p=parseLink(v);$("st").textContent=p?t("found"):"";if(p){$("la").value=p.lat;$("lo").value=p.lng;pickSet()}}
+let pm,pk;
+function initPick(){S.wa=false;const la=+$("la").value,lo=+$("lo").value,has=$("la").value!==""&&$("lo").value!=="";pm=L_map("pick",has?[la,lo]:[30,40],has?15:4);maps.push(pm);if(has)pk=L.marker([la,lo]).addTo(pm);
+ pm.on("click",e=>{$("la").value=e.latlng.lat.toFixed(6);$("lo").value=e.latlng.lng.toFixed(6);pickSet()});if(S.draft.url&&!has)onLink(S.draft.url)}
+function pickSet(){const la=parseFloat($("la").value),lo=parseFloat($("lo").value);if(isNaN(la)||isNaN(lo))return;if(pk)pk.setLatLng([la,lo]);else pk=L.marker([la,lo]).addTo(pm);pm.setView([la,lo],15)}
+function useGPS(){navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{$("la").value=p.coords.latitude.toFixed(6);$("lo").value=p.coords.longitude.toFixed(6);pickSet()},()=>{}):0}
+function L_map(id,c,z){const m=L.map(id).setView(c,z);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap",maxZoom:19}).addTo(m);return m}
+function saveLoc(){const la=parseFloat($("la").value),lo=parseFloat($("lo").value),nm=$("nm").value.trim();
+ if(!nm){$("er").textContent=t("needname");return}if(isNaN(la)||isNaN(lo)){$("er").textContent=t("needco");return}
+ const now=firebase.firestore.FieldValue.serverTimestamp(),data={name:nm,latitude:la,longitude:lo,originalUrl:$("url").value.trim(),category:$("ct").value,notes:$("nt").value.trim(),updatedAt:now};
+ const c=db.collection("locations"),p=S.edit?c.doc(S.edit).update(data):c.add({...data,userId:S.user.uid,isFavorite:false,createdAt:now});
+ p.then(()=>go("home")).catch(e=>{$("er").textContent=e.message})}
+function fav(id){const l=S.locs.find(x=>x.id===id);db.collection("locations").doc(id).update({isFavorite:!l.isFavorite})}
+function detailV(){const l=S.locs.find(x=>x.id===S.id);if(!l)return"";const c=cat(l.category);
+ return`<button class="ib" onclick="go('home')">← ${t("back")}</button><div class="card"><div class="row"><span class="em">${c[1]}</span><div style="flex:1"><h3>${esc(l.name)}</h3><div class="mu">${cn(c)} · ${dt(l)}</div></div><button class="ib" onclick="fav('${l.id}')">${l.isFavorite?"⭐":"☆"}</button></div>
+ <div id="mini"></div>${l.notes?`<p style="white-space:pre-wrap">${esc(l.notes)}</p>`:""}<div class="mu">${t("coords")}: ${l.latitude}, ${l.longitude}</div>
+ <div class="grid2" style="margin-top:10px"><a class="btn p" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="${gmaps(l)}">🧭 ${t("gm")}</a><a class="btn" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://maps.apple.com/?ll=${l.latitude},${l.longitude}&q=${encodeURIComponent(l.name)}">🍎 ${t("am")}</a>
+ <button class="btn" onclick="shareLoc('${l.id}')">🔗 ${t("share")}</button><button class="btn" onclick="go('add');editLoc('${l.id}')">✏️ ${t("edit")}</button></div>
+ <button class="btn d w" onclick="delLoc('${l.id}')">🗑️ ${t("del")}</button></div>`}
+function initMini(){const l=S.locs.find(x=>x.id===S.id);if(!l)return;const m=L_map("mini",[l.latitude,l.longitude],15);L.marker([l.latitude,l.longitude]).addTo(m);maps.push(m)}
+function shareLoc(id){const l=S.locs.find(x=>x.id===id),u=gmaps(l);navigator.share?navigator.share({title:l.name,url:u}).catch(()=>{}):navigator.clipboard.writeText(u).then(()=>alert(t("ok")))}
+function delLoc(id){if(confirm(t("sure")))db.collection("locations").doc(id).delete().then(()=>go("home"))}
+function mapV(){return`<div class="row sp"><h3>${t("map")}</h3><select style="width:auto" onchange="S.cat=this.value;render()"><option value="">${t("all")}</option>${CATS.map(c=>`<option value="${c[0]}" ${S.cat===c[0]?"selected":""}>${c[1]} ${cn(c)}</option>`).join("")}</select></div><div id="map"></div>`}
+function initMap(){const r=filtered(),m=L_map("map",[30,40],4);maps.push(m);const b=[];
+ r.forEach(l=>{b.push([l.latitude,l.longitude]);L.marker([l.latitude,l.longitude]).addTo(m).bindPopup(`<b>${esc(l.name)}</b><br><a href="#" onclick="go('detail','${l.id}');return false">${t("gm").length?"›":""} ${t("home")}</a> · <a target="_blank" rel="noopener" href="${gmaps(l)}">🧭</a>`)});
+ if(b.length)m.fitBounds(b,{padding:[30,30],maxZoom:15})}
+function meV(){const u=S.user;return`<h3>${t("me")}</h3><div class="card"><div class="mu">${esc(u.email||"")}</div><label>${t("setname")}</label><div class="row"><input id="dn" value="${esc(u.displayName||"")}"><button class="btn p" onclick="u=auth.currentUser;u.updateProfile({displayName:$('dn').value}).then(()=>{db.collection('users').doc(u.uid).set({displayName:$('dn').value},{merge:true});render()})">${t("ok")}</button></div></div>
+ <div class="card"><button class="btn w" onclick="toggleLang()">🌐 ${t("lang")}</button><button class="btn w" onclick="toggleTheme()">🌓 ${t("theme")}</button><button class="btn w" onclick="go('log')">✨ ${t("changelog")}</button><p class="mu">🔒 ${t("privacy")}</p><div class="mu">${t("ver")}: ${APP.version}</div></div>
+ <button class="btn d w" onclick="auth.signOut()">${t("out")}</button>`}
+function logV(){const sec=(h,a)=>a.length?`<b>${h}</b><ul style="padding-inline-start:20px;margin:6px 0">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
+ return`<button class="ib" onclick="go('me')">← ${t("back")}</button><h3>${t("changelog")}</h3>`+CHANGELOG.map(c=>`<div class="card"><div class="row sp"><span class="tag" style="background:var(--pr);color:#fff">v${c.v}</span><span class="mu">${c.date}</span></div><h4 style="margin:8px 0">${esc(L(c.title))}</h4>${sec(t("feat"),L(c.features))}${sec(t("impr"),L(c.improvements))}${sec(t("fixes"),L(c.fixes))}</div>`).join("")}
+
+/* ====== التشغيل ====== */
+const sp=new URLSearchParams(location.search),shared=[sp.get("url"),sp.get("text"),sp.get("title")].filter(Boolean).join(" ");
+if(shared){S.draft={url:shared};S.view="add";history.replaceState(null,"",location.pathname)}
+let unsub;
+if(auth)auth.onAuthStateChanged(u=>{S.user=u;if(unsub)unsub();if(u){db.collection("users").doc(u.uid).set({uid:u.uid,displayName:u.displayName||"",email:u.email||"",photoURL:u.photoURL||"",createdAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(()=>{});
+ unsub=db.collection("locations").where("userId","==",u.uid).onSnapshot(s=>{S.locs=s.docs.map(d=>({id:d.id,...d.data()}));if(!["add"].includes(S.view))render()})}else{S.locs=[];render()}});
+render();
+/* Manifest مدمج (للتثبيت على الشاشة الرئيسية بالاسم والأيقونة) */
+try{const ic="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyNTYzZWIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM3YzNhZWQiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0idXJsKCNnKSIvPjxwYXRoIGQ9Ik0yNTYgOTZjLTY2IDAtMTEyIDQ4LTExMiAxMDggMCA4MCAxMTIgMjEyIDExMiAyMTJzMTEyLTEzMiAxMTItMjEyYzAtNjAtNDYtMTA4LTExMi0xMDh6IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMjA0IiByPSI0MiIgZmlsbD0iIzI1NjNlYiIvPjwvc3ZnPg==",u=location.href.split("?")[0].split("#")[0];const m=document.createElement("link");m.rel="manifest";m.href=URL.createObjectURL(new Blob([JSON.stringify({name:"عناويني | My Locations",short_name:"عناويني",start_url:u,display:"standalone",background_color:"#f4f5f8",theme_color:"#2563eb",icons:[{src:ic,sizes:"512x512",type:"image/svg+xml"}]})],{type:"application/manifest+json"}));document.head.appendChild(m)}catch(e){}
+</script>
+</body>
+</html>
