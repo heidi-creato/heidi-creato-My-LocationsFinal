@@ -99,14 +99,15 @@ function render(){applyTheme();maps.forEach(m=>m.remove());maps=[];const a=$("ap
 function nav(){const i=[["home","🏠",t("home")],["cats","🗂️",t("cats")],["add","➕",t("add").replace("+ ","")],["map","🗺️",t("map")],["me","👤",t("me")]];
  return`<nav>${i.map(x=>`<button class="${S.view===x[0]?"on":""}" onclick="go('${x[0]}')"><b>${x[1]}</b>${x[2]}</button>`).join("")}</nav>`}
 function authView(){return`<div class="wrap"><div class="card" style="margin-top:8vh"><div class="logo" style="font-size:26px;text-align:center">عناويني · My Locations</div><br>
- <input id="em" type="email" placeholder="${t("email")}"><input id="pw" type="password" placeholder="${t("pass")}">
+ <input id="em" type="email" dir="ltr" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(S.em||"")}" placeholder="${t("email")}"><input id="pw" type="password" dir="ltr" autocomplete="current-password" placeholder="${t("pass")}">
  <div class="err">${esc(S.err)}</div><button class="btn p w" onclick="doAuth('in')">${t("login")}</button><button class="btn w" onclick="doAuth('up')">${t("reg")}</button>
  <button class="btn w" onclick="doGoogle()">${t("google")}</button><button class="ib mu" style="font-size:13px" onclick="doReset()">${t("reset")}</button>
  <button class="ib mu" style="font-size:13px" onclick="toggleLang()">${t("lang")}</button></div><div class="foot">© 2026 ${APP.dev}. All Rights Reserved.<br>Version: ${APP.version}</div></div>`}
 const fail=e=>{S.err=e.message;render()};
-function doAuth(m){const e=$("em").value,p=$("pw").value;(m==="in"?auth.signInWithEmailAndPassword(e,p):auth.createUserWithEmailAndPassword(e,p)).catch(fail)}
+const cleanEm=v=>v.replace(/[\s\u200e\u200f\u202a-\u202e\u200b]/g,"");
+function doAuth(m){const e=cleanEm($("em").value),p=$("pw").value;S.em=e;(m==="in"?auth.signInWithEmailAndPassword(e,p):auth.createUserWithEmailAndPassword(e,p)).catch(fail)}
 function doGoogle(){auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(fail)}
-function doReset(){const e=$("em").value;if(!e)return;auth.sendPasswordResetEmail(e).then(()=>{S.err=t("resetsent");render()}).catch(fail)}
+function doReset(){const e=cleanEm($("em").value);S.em=e;if(!e)return;auth.sendPasswordResetEmail(e).then(()=>{S.err=t("resetsent");render()}).catch(fail)}
 function toggleLang(){S.lang=S.lang==="ar"?"en":"ar";localStorage.lang=S.lang;render()}
 function toggleTheme(){S.theme=S.theme==="dark"?"light":"dark";localStorage.theme=S.theme;render()}
 
